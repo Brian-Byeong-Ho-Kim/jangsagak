@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장사각 | 대화형 HS코드 찾기 (시제품)</title>
+<meta name="claude:search" content="수입 상품 이름이나 쓰임새를 채팅처럼 적으면 질문으로 좁혀 가며 10자리 HS코드 후보를 찾아 주는 한국어 대화형 도구의 시제품. 관세청 HSK 2026 품목표를 쓰고, 식품·화장품·의류·전자기기 범위를 고를 수 있다. 밝은 배경의 채팅 화면이다.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--sub:#5b6673;--line:#dfe3e8;--acc:#0f766e;--acc-ink:#fff;--me:#0f766e;--me-ink:#fff;--bot:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1b2127;--ink:#e8edf2;--sub:#9aa7b4;--line:#2c353d;--acc:#2dd4bf;--acc-ink:#07201d;--me:#14544e;--me-ink:#fff;--bot:#1b2127}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;padding-bottom:132px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:720px;margin:0 auto;padding:20px 16px 8px}
+h1{font-size:20px;margin:0 0 2px}
+#status{font-size:13px;color:var(--sub);margin:0}
+.proto{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sub);margin-left:6px;vertical-align:middle}
+</style>
+<header>
+  <h1>대화형 HS코드 찾기<span class="proto">시제품</span></h1>
+  <p id="status">품목 데이터를 불러오는 중…</p>
+</header>
+<style>
+main{max-width:720px;margin:0 auto;padding:0 16px}
+.row{display:flex;margin:10px 0}
+.row.me{justify-content:flex-end}
+.bubble{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--bot);border:1px solid var(--line);overflow-wrap:anywhere}
+.row.me .bubble{background:var(--me);color:var(--me-ink);border-color:transparent}
+.choices{display:grid;gap:8px;margin:6px 0 14px;grid-template-columns:1fr}
+.choices.cats,.choices.chips{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.choices.chips{display:flex;flex-wrap:wrap}
+.choice{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0}
+.choice:hover{border-color:var(--acc)}
+.choice:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.choice.ghost{background:transparent}
+.choice.picked{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.choice:disabled{cursor:default;opacity:.55}
+.choice.picked:disabled{opacity:1}
+.c-title{display:block;font-weight:600;font-size:15px}
+.c-sub{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.choices.chips .choice{padding:6px 12px;border-radius:999px}
+.choices.chips .c-title{font-weight:500;font-size:14px}
+.card{min-width:min(78vw,420px)}
+.card .k{font-size:12px;color:var(--sub)}
+.card .code{font-size:30px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--acc)}
+.card .name{font-weight:600;margin:2px 0 8px}
+.path{margin:0 0 12px;padding-left:18px;font-size:13.5px;color:var(--sub)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<main id="chat" aria-live="polite"></main>
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 78%,transparent);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.dock-in{max-width:720px;margin:0 auto}
+#scope{min-height:0;margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--acc);color:var(--ink);border-radius:999px;padding:2px 4px 2px 12px;font-size:13px}
+.tag .x{all:unset;cursor:pointer;width:22px;height:22px;text-align:center;border-radius:50%;color:var(--sub)}
+.tag .x:hover{background:var(--line)}
+#form{display:flex;gap:8px}
+#q{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#q:focus{outline:2px solid var(--acc);outline-offset:0}
+#form button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:0 18px;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+#form button:disabled,#q:disabled{opacity:.5;cursor:default}
+.note{font-size:12px;color:var(--sub);margin:6px 2px 0}
+</style>
+<div class="dock">
+  <div class="dock-in">
+    <div id="scope"></div>
+    <form id="form" autocomplete="off">
+      <input id="q" type="text" placeholder="예: 스테인리스 텀블러" aria-label="상품 설명" disabled>
+      <button type="submit" disabled>보내기</button>
+    </form>
+    <p class="note">시제품이에요. 결과는 참고용이며 관세청 품목표(HSK 2026-01-01) 기준입니다.</p>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
